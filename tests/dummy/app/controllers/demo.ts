@@ -15,6 +15,8 @@ export default class DemoController extends Controller {
 
   @action
   async showOneLevelContextMenu(e: PointerEvent): Promise<void> {
+    e.stopPropagation();
+    e.preventDefault();
     await this.contextMenuManager
       .show(
         [
@@ -34,12 +36,12 @@ export default class DemoController extends Controller {
         e.pageY,
       )
       .then(({ id }) => this.addLog(`One Level: ${id}`));
-    e.stopPropagation();
-    e.preventDefault();
   }
 
   @action
   async showMenuWithIcons(e: PointerEvent): Promise<void> {
+    e.stopPropagation();
+    e.preventDefault();
     await this.contextMenuManager
       .show(
         [
@@ -119,12 +121,12 @@ export default class DemoController extends Controller {
         CustomContextMenuWithIcons,
       )
       .then(({ id }) => this.addLog(`One Level with icon: ${id}`));
-    e.stopPropagation();
-    e.preventDefault();
   }
 
   @action
   async showTwoLevelContextMenu(e: PointerEvent): Promise<void> {
+    e.stopPropagation();
+    e.preventDefault();
     await this.contextMenuManager
       .show(
         [
@@ -184,12 +186,12 @@ export default class DemoController extends Controller {
         e.pageY,
       )
       .then(({ id }) => this.addLog(`Two Levels: ${id}`));
-    e.stopPropagation();
-    e.preventDefault();
   }
 
   @action
   async showThreeLevelContextMenu(e: PointerEvent): Promise<void> {
+    e.stopPropagation();
+    e.preventDefault();
     await this.contextMenuManager
       .show(
         [
@@ -258,17 +260,15 @@ export default class DemoController extends Controller {
         e.pageY,
       )
       .then(({ id }) => this.addLog(`Three Levels: ${id}`));
-    e.stopPropagation();
-    e.preventDefault();
   }
 
   @action
   async showCustomContextMenu(e: PointerEvent): Promise<void> {
+    e.stopPropagation();
+    e.preventDefault();
     await this.contextMenuManager
       .show([], e.pageX, e.pageY, CustomContextMenu)
       .then(({ id }) => this.addLog(`Custom: ${id}`));
-    e.stopPropagation();
-    e.preventDefault();
   }
 
   @action

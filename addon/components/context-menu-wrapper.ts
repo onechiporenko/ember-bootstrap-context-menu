@@ -1,6 +1,7 @@
 import { action } from '@ember/object';
 import { htmlSafe } from '@ember/template';
 import Component from '@glimmer/component';
+import { tracked } from '@glimmer/tracking';
 import type { MenuItem } from 'ember-bootstrap-context-menu/types/menu-item.interface';
 import { runTask } from 'ember-lifeline';
 
@@ -30,9 +31,42 @@ interface DropdownApi {
 export default class ContextMenuWrapper extends Component<ContextMenuWrapperSignature> {
   declare dropdownApiCloseDropdown: () => void;
 
+  @tracked left?: number;
+  @tracked top?: number;
+
   get styles(): ReturnType<typeof htmlSafe> {
+    const left = this.left ?? this.args.settings.x;
+    const top = this.top ?? this.args.settings.y;
     return htmlSafe(
-      `left: ${this.args.settings.x}px; top: ${this.args.settings.y}px; position: absolute; z-index: 3000;`,
+      `left: ${left}px; top: ${top}px; position: absolute; z-index: 3000;`,
+    );
+  }
+
+  // Shift the menu so it stays inside the viewport (no scrollbars near the right/bottom edges)
+  protected fitIntoViewport(anchor: HTMLElement): void {
+    const menu = anchor.parentElement?.querySelector<HTMLElement>(
+      ':scope > .dropdown-menu',
+    );
+    if (!menu) {
+      return;
+    }
+    const rect = menu.getBoundingClientRect();
+    const anchorRect = (
+      anchor.parentElement as HTMLElement
+    ).getBoundingClientRect();
+    // the menu is slightly offset from its wrapper (borders, dropdown spacer)
+    const offsetX = rect.left - anchorRect.left;
+    const offsetY = rect.top - anchorRect.top;
+    const { x, y } = this.args.settings;
+    const maxX = window.scrollX + document.documentElement.clientWidth;
+    const maxY = window.scrollY + document.documentElement.clientHeight;
+    this.left = Math.max(
+      window.scrollX - offsetX,
+      Math.min(x, maxX - rect.width - offsetX),
+    );
+    this.top = Math.max(
+      window.scrollY - offsetY,
+      Math.min(y, maxY - rect.height - offsetY),
     );
   }
 
@@ -43,9 +77,16 @@ export default class ContextMenuWrapper extends Component<ContextMenuWrapperSign
   }
 
   @action
-  storeDropdownApi(dropdownApi: DropdownApi): void {
+  storeDropdownApi(dropdownApi: DropdownApi, anchor: HTMLElement): void {
     this.dropdownApiCloseDropdown = dropdownApi.closeDropdown;
-    runTask(this, () => dropdownApi.openDropdown(), 1);
+    runTask(
+      this,
+      () => {
+        dropdownApi.openDropdown();
+        runTask(this, () => this.fitIntoViewport(anchor), 1);
+      },
+      1,
+    );
   }
 
   @action
